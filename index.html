@@ -12,10 +12,27 @@ dialog{width:min(94%,680px);max-height:91svh;text-align:center;border:5px double
 .book .paper,.book .leaf+.leaf{border:7px double #bc884b;background:radial-gradient(#fff3cc,#efd2a2);font:7cqw/2 v,Tahoma;text-align:center;color:#642916}.book .leaf b{transform:rotateY(180deg);backface-visibility:hidden;font-weight:400}.book .leaf+.leaf{transform:translateZ(1px) rotateY(calc(var(--a)*179deg))}.book .cover{transform:translateZ(2px) rotateY(calc(var(--c)*179deg))}.book .leaf:first-of-type{z-index:-1}
 #panel{clear:both}#panel h2{margin:0 0 8px}#panel button{min-height:42px}#panel a:not([href]){pointer-events:none;opacity:.4}
 @media(max-height:700px) and (max-width:760px){section{top:30%}h1{line-height:1.25;margin-top:10px}section p{font-size:14px;line-height:1.4}.stage{width:min(36vw,22svh);top:calc(74% - var(--p)*27%)}}
+body.reading{overflow:hidden}body.reading header,.reading main>section,.reading #end,.reading #down,.reading .stage{visibility:hidden}.reading #night{filter:blur(3px);animation:none;transform:scale(1.13)}.reading #sparks{opacity:.22}
+#reader:not([hidden]){position:fixed;inset:0;z-index:10;display:grid;grid-template-rows:60px 1fr 54px 44px;background:radial-gradient(ellipse,#13050233,#100509a8);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:focusIn .55s both}
+#tools,#controls{margin:auto;width:min(92%,940px);display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:15px}#tools button,#controls button{padding:8px 16px;border:1px solid #ffdb9466;border-radius:40px;background-color:#190f0ed6}#story{color:#ffe1a2}#controls{max-width:560px}#place{color:#ffe3a9;font-size:14px;text-align:center}#jump{font-size:14px;color:#ffdb94;text-decoration:underline;text-underline-offset:5px;width:max-content;margin:auto}
+#desk{min-height:0;position:relative;display:grid;place-items:center;direction:ltr}
+#volume{position:absolute;background:#f6deb2;border-radius:8px;box-shadow:0 2px #bc8b50,0 4px #ffdda1,0 6px #99703d,0 8px #efd09b,0 10px #81542e,0 13px #591410,0 15px #260806,0 27px 45px #000e,0 0 0 6px #61130e,0 0 0 7px #b28746;animation:push .85s cubic-bezier(.2,.75,.2,1) both}
+#folio{position:absolute;width:120%;height:122%;top:-11%;left:-10%;touch-action:none;cursor:grab}#folio:active{cursor:grabbing}#spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);direction:rtl}
+@keyframes push{from{opacity:.1;transform:perspective(1200px) rotateX(23deg) scale(.58)}to{opacity:1;transform:none}}@keyframes focusIn{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){#tools,#controls{width:94%;font-size:14px}#tools button,#controls button{padding:7px 11px}#place{font-size:13px}}
+@media(max-height:510px){#reader:not([hidden]){grid-template-rows:1fr 48px;padding-top:10px}#tools{position:absolute;right:1%;width:21%;top:12%;display:grid;z-index:2}#jump{position:absolute;left:1%;top:20%;width:18%;z-index:2}}
+#tools,#controls,#jump{z-index:4}#folio{clip-path:inset(4% 0)}
+.open #end{pointer-events:none}.reading #reader{touch-action:manipulation}
 </style><header><strong><svg width="32" height="39" viewBox="0 0 32 39"><path fill="#e94b56" d="M12 10L8 2 15 5 18 0 21 6 27 4 22 12A15 14 0 1 1 12 10"/><path stroke="#ffe0b1" fill="none" stroke-width="2" d="M6 24Q6 18 11 16"/></svg>شب انار</strong><button id=guide>راهنمای فال　؟</button></header><main><img id=night alt="" src="night.webp" fetchpriority=high><div class=shade></div><div id=sparks></div>
 <section><small>ـــ　شب یلدا　ـــ</small><h1>فال حافظ</h1><p>در بلندترین شب سال، نیت کن<br>و دل به کلام حافظ بسپار.</p><button class=cta id=draw>گرفتن فال حافظ</button></section>
 <div class=stage><button class=book aria-label="باز کردن دیوان حافظ"><span class=paper>❦<br>ای حافظ شیرازی<br>تو محرم هر رازی<br>✧</span><span class=leaf></span><span class=leaf><b>✧<br>شب وصل است<br>و طی شد نامهٔ هجر<br>❦</b></span><span class=cover>دیوان حافظ</span></button></div>
-<button id=down>ورق بزن<br>⌄</button><button id=end class=cta>نیت کردم، فال بگیر</button></main><div class=travel></div>
+<button id=down>ورق بزن<br>⌄</button><button id=end class=cta>نیت کردم، فال بگیر</button><div id=reader hidden>
+<div id=tools><button id=again>×　نیت تازه</button><button id=story>اشتراک‌گذاری عکس</button></div>
+<div id=desk><div id=volume><canvas id=folio aria-hidden=true></canvas><div id=spoken aria-live=polite></div></div></div>
+<div id=controls><button id=prevPage>→ قبلی</button><span id=place></span><button id=nextPage class=cta>ورق بزن ←</button></div>
+<button id=jump>رفتن به تعبیر فال</button>
+</div>
+</main><div class=travel></div>
 
 <dialog id=modal><button id=close aria-label="بستن">×</button><div id=content></div></dialog>
 <script>
@@ -23,21 +40,17 @@ const q=s=>document.querySelector(s),add=(id,s)=>q(id).insertAdjacentHTML('befor
 const modal=q('dialog'), main=q('main'),content=q('#content')
 let last=-1,busy=false
 q('#close').onclick=()=>modal.close()
-modal.onclose=()=>{reset();main.classList.remove('open');busy=false;q('#draw').textContent='گرفتن فال حافظ'}
-q('#guide').onclick=()=>{if(busy)return;content.innerHTML='<h2>رسم فال حافظ</h2><p>نیت کن و روی دیوان یا «نیت کردم» بزن. یکی از ۴۹۵ غزل به‌صورت تصادفی انتخاب می‌شود. برای خواندن تعبیر، تا پایان غزل پایین برو. تعبیر را به چشم فرصتی برای تأمل بخوان.</p><a href="https://github.com/ramin-mahmoodi/FalGir">منبع غزل‌ها و تعبیرها</a>';modal.showModal()}
+modal.onclose=()=>{reset();if(reading)return;main.classList.remove('open');busy=false;q('#end').textContent='نیت کردم، فال بگیر';q('#draw').textContent='گرفتن فال حافظ'}
+q('#guide').onclick=()=>{if(busy)return;content.innerHTML='<h2>رسم فال حافظ</h2><p>نیت کن و روی دیوان یا «نیت کردم» بزن. یکی از ۴۹۵ غزل به‌صورت تصادفی انتخاب می‌شود. برای خواندن تعبیر، صفحه را به راست بکش یا دکمهٔ تعبیر را بزن. تعبیر را به چشم فرصتی برای تأمل بخوان.</p><a href="https://github.com/ramin-mahmoodi/FalGir">منبع غزل‌ها و تعبیرها</a>';modal.showModal()}
 q('.book').onclick=q('#draw').onclick=async()=>{
-if(busy)return;busy=true;main.classList.add('open');q('#draw').textContent='در حال ورق زدن…'
+if(busy)return;busy=true;q('#end').textContent='در حال ورق زدن…';main.classList.add('open');q('#draw').textContent='در حال ورق زدن…'
 let k;do{k=Math.floor(Math.random()*495)}while(k===last);last=k
 
 const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000)
 try{
-let [[poem,t]]=await Promise.all([fetch('p'+Math.floor(k/11)+'.json',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(rows=>rows[k%11]),new Promise(done=>setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1850))])
+let [[poem,t]]=await Promise.all([fetch('p'+Math.floor(k/11)+'.json',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(rows=>rows[k%11]),new Promise(done=>setTimeout(done,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1260))])
 
-content.innerHTML='<h2>غزل شمارهٔ '+(k+1).toLocaleString('fa-IR')+'</h2><nav><button id=jump>تعبیر فال ↓</button><button id=story class=cta>اشتراک‌گذاری عکس</button></nav><article></article><h2>تعبیر فال تو</h2><p></p><button class=cta id=again>نیت تازه</button>'
-q('article').textContent=poem;q('dialog p').textContent=t
-q('#jump').onclick=()=>q('dialog p').previousElementSibling.scrollIntoView()
-q('#story').onclick=()=>stories(poem,t,k+1);q('#again').onclick=()=>modal.close()
-modal.showModal();modal.scrollTop=0
+await Promise.race([document.fonts.load('22px v'),new Promise(r=>setTimeout(r,500))]).catch(()=>{});showBook(poem,t,k+1)
 }catch{
 content.innerHTML='<h2>فال دریافت نشد</h2><p>اتصال اینترنت را بررسی کن و دوباره تلاش کن.</p><button class=cta id=retry>تلاش دوباره</button>'
 q('#retry').onclick=()=>{modal.addEventListener('close',()=>q('#draw').click(),{once:true});modal.close()};modal.showModal()
@@ -57,7 +70,7 @@ function reset(){run++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];q('#panel
 async function stories(poem,t,num){
 const token=++run,old=modal.scrollTop
 content.hidden=true;add('dialog','<div id=panel><h2>استوری یلدا</h2><div id=cards>در حال آماده‌سازی عکس…</div><button id=back>بازگشت به فال</button></div>');modal.scrollTop=0
-q('#back').onclick=()=>{reset();modal.scrollTop=old}
+q('#back').onclick=()=>modal.close()
 try{
 await Promise.all([document.fonts.ready,Promise.race([q('#night').decode().catch(()=>{}),new Promise(r=>setTimeout(r,2200))])])
 if(token!==run)return
@@ -109,5 +122,117 @@ paint()
 }catch(e){if(token===run)q('#cards').textContent='ساخت عکس انجام نشد. دوباره تلاش کن.';console.error(e)}
 }
 
+const reader=q('#reader'),folio=q('#folio'),ctx=folio.getContext('2d'),desk=q('#desk'),vol=q('#volume'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let reading=false,bookData,spreads=[],at=0,meaning=0,double=false,w,h,anim=0,gesture=null,cache=new Map()
+function showBook(poem,t,num){
+bookData={poem,t,num};reading=true;at=0;reader.hidden=false;document.body.classList.add('reading');layout();q('#nextPage').focus({preventScroll:true})
+}
+function layout(){
+if(!reading)return
+cancelAnimationFrame(anim);anim=0;gesture=null;cache.clear()
+let wasMeaning=spreads[at]?.type==='تعبیر',oldLine=spreads[at]?.start||0
+let A=desk.clientWidth,B=desk.clientHeight
+double=A>=700&&A/B>1.01
+let width=Math.min(A*(B<380?.54:.93)/(double?2:1),(B-46)*.695),height=width/.695
+if(!double&&B>height+55)height=Math.min(B-46,width*1.7)
+vol.style.width=width*(double?2:1)+'px';vol.style.height=height+'px'
+w=800;h=Math.round(w*height/width)
+folio.width=Math.round(w*(double?2:1)*1.2);folio.height=Math.round(h*1.22)
+let lines=bookData.poem.trim().split(/\n+/),cap=h>1260?14:12,parts=double?2:1
+spreads=[]
+function pack(rows,count,type){
+for(let i=0;i<rows.length;i+=count*parts){
+let n=Math.min(rows.length-i,count*parts),cut=double?Math.ceil(n/(type==='غزل'?4:2))*(type==='غزل'?2:1):n
+spreads.push({start:i,type,right:rows.slice(i,i+cut),left:rows.slice(i+cut,i+n)})
+}}
+pack(lines,cap,'غزل');meaning=spreads.length
+ctx.font='38px v,Tahoma';let rows=[]
+for(let para of bookData.t.trim().split(/\n+/)){let line=''
+for(let word of para.trim().split(/\s+/)){let test=line?line+' '+word:word;if(ctx.measureText(test).width>630&&line){rows.push(line);line=word}else line=test}
+if(line)rows.push(line)}
+pack(rows,Math.floor((h-290)/67),'تعبیر')
+at=0;spreads.forEach((s,i)=>{if((s.type==='تعبیر')===wasMeaning&&s.start<=oldLine)at=i});settle()
+}
+function page(index,left){
+let key=index+'-'+left;if(cache.has(key))return cache.get(key)
+let sheet=document.createElement('canvas');sheet.width=w;sheet.height=h
+let c=sheet.getContext('2d'),s=spreads[index],poetry=s.type==='غزل',lines=left?s.left:s.right
+let g=c.createRadialGradient(390,h*.42,50,400,h/2,h*.76)
+g.addColorStop(0,'#fff7de');g.addColorStop(.68,'#f3dfb6');g.addColorStop(1,'#c79357');c.fillStyle=g;c.fillRect(0,0,w,h)
+let seed=73;function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+c.fillStyle='#70350b15';for(let j=0;j<18500;j++)c.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1)
+c.strokeStyle='#ad7941';for(let margin of [32,39,48]){c.lineWidth=margin===39?3:1;c.strokeRect(margin,margin,w-margin*2,h-margin*2)}
+for(let x of [48,w-48])for(let y of [48,h-48]){c.save();c.translate(x,y);c.fillStyle='#842c20';for(let j=0;j<8;j++){c.rotate(Math.PI/4);c.beginPath();c.ellipse(0,11,5,10,0,0,7);c.fill()}c.restore()}
+c.direction='rtl';c.textAlign='center'
+function text(str,y,size,color='#351e16',max=646){c.fillStyle=color;c.font=size+'px v,Tahoma';c.fillText(str,w/2,y,max)}
+text(poetry?(left?'دیوان حافظ':'غزل شمارهٔ '+fa(bookData.num)):(left?'حافظ شیرازی':'تعبیر فال تو'),130,42,'#82281e')
+text('ـــ  ✦  ـــ',183,29,'#ae7841')
+if(lines.length){
+let gap=Math.min(poetry?76:72,(h-325)/Math.max(1,lines.length-1))
+lines.forEach((l,i)=>text(l,(h+102)/2+gap*(i-(lines.length-1)/2)+(poetry?(i%2?-4:4):0),poetry?39:38))
+}else{text('❦',h/2,100,'#98382a');text('شب یلدا',h/2+100,38)}
+text('❧  '+fa(index*(double?2:1)+(left?2:1))+'  ☙',h-79,29,'#935a29')
+let shade=c.createLinearGradient(left?w:0,0,left?0:w,0)
+for(let [k,v] of [[0,.44],[.018,.24],[.08,.055],[.23,0],[.9,.01],[1,.1]])shade.addColorStop(k,'rgba(65,29,8,'+v+')')
+c.fillStyle=shade;c.fillRect(0,0,w,h);cache.set(key,sheet);return sheet
+}
+function draw(from=at,to=at,t=0){
+ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,folio.width,folio.height)
+ctx.translate(folio.width/2,h*.11)
+if(from===to){ctx.drawImage(page(from,false),double?0:-w/2,0);if(double)ctx.drawImage(page(from,true),-w,0);return}
+let sign=to>from?1:-1
+if(double){
+ctx.drawImage(page(sign>0?from:to,false),0,0);ctx.drawImage(page(sign>0?to:from,true),-w,0)
+}else ctx.drawImage(page(to,false),-w/2,0)
+let front=page(from,double&&sign>0),back=page(to,double&&sign<0)
+let bend=Math.sin(Math.PI*t),N=160,dx=w/N,x=double?0:sign*w/2,z=0
+ctx.save();if(!double){ctx.beginPath();ctx.rect(-w/2,-h*.11,w,h*1.22);ctx.clip()}
+let shadow=ctx.createLinearGradient(-w,0,w,0),center=clamp(.5-sign*.42*Math.cos(t*Math.PI))
+shadow.addColorStop(0,'#34120000');shadow.addColorStop(center,'rgba(47,16,0,'+bend*.43+')');shadow.addColorStop(1,'#34120000')
+ctx.fillStyle=shadow;ctx.fillRect(-w,h*.002,w*2,h*.996)
+for(let i=0;i<N;i++){
+let u=(i+.5)/N,angle=Math.PI*t+bend*(.82-1.65*u+.16*Math.sin(u*Math.PI)),nx=x-sign*dx*Math.cos(angle),nz=z+dx*Math.sin(angle)
+let facing=Math.cos(angle)>0,scale=1+z/w*.155,wide=Math.abs(nx-x)+1.1
+let sx=(sign>0)===facing?w-(i+1)*dx:i*dx
+let left=Math.min(x,nx)-.5,top=(1-scale)*h*.5
+ctx.drawImage(facing?front:back,sx,0,dx,h,left,top,wide,h*scale)
+let shade=bend*(.11+.31*Math.pow(Math.sin(angle),4)-.23*Math.cos(u*6-t*3))
+ctx.fillStyle=shade>0?'rgba(52,20,0,'+shade+')':'rgba(255,253,211,'+(-shade)+')';ctx.fillRect(left,top,wide,h*scale)
+x=nx;z=nz
+}
+ctx.restore()
+}
+function settle(){
+draw();let s=spreads[at];q('#spoken').textContent=[s.type,...s.right,...s.left].join('\n')
+q('#place').textContent=s.type+'  '+fa(at+1)+' از '+fa(spreads.length)
+q('#prevPage').disabled=!at;q('#nextPage').disabled=at===spreads.length-1
+q('#nextPage').textContent=at===meaning-1?'تعبیر فال ←':at===spreads.length-1?'پایان فال':'ورق بزن ←'
+q('#jump').textContent=at<meaning?'رفتن به تعبیر فال':'بازگشت به آغاز غزل'
+}
+function turn(target,start=0,cancel=false){
+if(anim||target===at||target<0||target>=spreads.length||!reading)return
+let begin=performance.now(),finish=cancel?0:1,duration=reduced.matches?0:Math.max(210,Math.abs(finish-start)*1020)
+function tick(now){let p=duration?clamp((now-begin)/duration):1
+if(p>=1){if(!cancel)at=target;anim=0;settle();return}
+draw(at,target,start+(finish-start)*(.5-.5*Math.cos(p*Math.PI)));anim=requestAnimationFrame(tick)}
+anim=requestAnimationFrame(tick)
+}
+q('#prevPage').onclick=()=>turn(at-1);q('#nextPage').onclick=()=>turn(at+1)
+q('#jump').onclick=()=>turn(at<meaning?meaning:0)
+q('#story').onclick=()=>{content.innerHTML='';modal.showModal();stories(bookData.poem,bookData.t,bookData.num)}
+q('#again').onclick=()=>{reading=false;cancelAnimationFrame(anim);anim=0;gesture=null;spreads=[];cache.clear();reader.hidden=true;document.body.classList.remove('reading');busy=false;main.classList.remove('open');q('#end').textContent='نیت کردم، فال بگیر';q('#draw').textContent='گرفتن فال حافظ';scrollTo(0,0);frame();q('#draw').focus({preventScroll:true})}
+folio.onpointerdown=e=>{if(anim||gesture||e.button!==0)return;folio.setPointerCapture(e.pointerId);gesture={id:e.pointerId,x:e.clientX,t:0}}
+folio.onpointermove=e=>{if(!gesture||gesture.id!==e.pointerId||anim)return;let d=e.clientX-gesture.x,target=at+Math.sign(d);gesture.target=target;gesture.t=target>=0&&target<spreads.length?clamp(Math.abs(d)/(vol.clientWidth*.73)):0;if(gesture.t&&!reduced.matches)draw(at,target,gesture.t);else draw()}
+folio.onpointerup=folio.onpointercancel=e=>{if(!gesture||e.pointerId!==gesture.id)return;let g=gesture;gesture=null;if(e.type==='pointercancel'){settle();return}
+if(Math.abs(e.clientX-g.x)<7)turn(at+(e.clientX<innerWidth/2||!at?1:-1))
+else if(g.t)turn(g.target,g.t,g.t<.18);else settle()}
+addEventListener('keydown',e=>{if(!reading||modal.open)return;if(e.key==='Escape')q('#again').click();if(e.key==='ArrowLeft')turn(at+1);if(e.key==='ArrowRight')turn(at-1)})
+addEventListener('resize',()=>requestAnimationFrame(layout))
+let scrollArmed=true
+addEventListener('scroll',()=>{
+let fraction=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)
+if(fraction<.5)scrollArmed=true
+if(scrollArmed&&fraction>.975&&!busy&&!reading&&!modal.open&&!reduced.matches){scrollArmed=false;q('.book').click()}
+},{passive:true})
 </script><!-- Licenses: credits.txt --></html>
 
